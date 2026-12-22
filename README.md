@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/github/v/release/hElh1k/vexel?label=version&style=flat" alt="Version" />
     <img src="https://img.shields.io/github/downloads/hElh1k/vexel/total?label=downloads&style=flat" alt="Downloads" />
     <img src="https://img.shields.io/github/stars/hElh1k/vexel?label=stars&style=flat" alt="Stars" />
-    <img src="https://img.shields.io/github/license/hElh1k/vexel?label=license&style=flat" alt="License" />
+    <img src="https://img.shields.io/github/license/hElh1k/vexel?label=license&style=flat&cacheSeconds=120&v=2" alt="License" />
   </p>
 </div>
 
