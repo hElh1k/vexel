@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg-custom: #141218;
+      --surf-low: #1D1B20;
+      --surf: #211F26;
+      --surf-high: #2B2930;
+      --surf-highest: #36343B;
+      --primary: #D0BCFF;
+      --on-primary: #381E72;
+      --sec-cont: #4A4458;
+      --on-sec-cont: #E8DEF8;
+      --tint-glow: rgba(208, 188, 255, 0.25);
+      --on-bg: #E6E0E9;
+      --on-surf-var: #CAC4D0;
+      --outline: #938F99;
+      --outline-var: #49454F;
+      --err: #F2B8B5;
+      --err-cont: #8C1D18;
+      --on-err-cont: #F9DEDC;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      width: 356px;
+      background-color: var(--bg-custom);
+      color: var(--on-bg);
+      font-family: "Google Sans", "Segoe UI", Roboto, sans-serif;
+      padding: 0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    body {
+      padding: 16px;
+      position: relative;
+      min-height: 100%;
+      transition: background-color 0.3s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 356px;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .header, .view {
+      position: relative;
+      z-index: 1;
+    }
+
+    ::-webkit-scrollbar, #serverList::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+      background: transparent;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--outline);
+      transition: 0.3s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .dot.active {
+      background: #81C995;
+      box-shadow: 0 0 10px rgba(129, 201, 149, 0.75);
+    }
+
+    /* Тональные кнопки Material You (Read You style) */
+    .icon-btn {
+      background: var(--sec-cont);
+      color: var(--on-sec-cont);
+      border: none;
+      border-radius: 9999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0, 0, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .icon-btn:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 2px 10px var(--tint-glow);
+    }
+    .icon-btn:active {
+      border-radius: 12px;
+      transform: scale(0.96);
+    }
+    .icon-btn.square-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 14px;
+      background: var(--surf-high);
+      color: var(--on-surf-var);
+      font-size: 15px;
+    }
+    .icon-btn.square-icon:hover {
+      background: var(--sec-cont);
+      color: var(--on-sec-cont);
+      border-radius: 19px;
+    }
+    .icon-btn.danger:hover {
+      background: var(--err-cont);
+      color: var(--on-err-cont);
+    }
+    .view { display: none; animation: viewFadeIn 0.25s cubic-bezier(0.2, 0, 0, 1); }
+    .view.active { display: block; }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Тональный выпадающий список Material You */
+    .sub-selector-row { display: flex; gap: 8px; margin-bottom: 12px; position: relative; }
+    .md3-dropdown { flex: 1; position: relative; }
+    .md3-dropdown-trigger {
+      width: 100%; height: 38px; background: var(--surf-high); color: var(--on-bg);
+      border: none; border-radius: 14px; padding: 0 14px;
+      font-size: 13px; font-weight: 500; display: flex; align-items: center;
+      justify-content: space-between; cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .md3-dropdown-trigger:hover { background: var(--surf-highest); }
+    .md3-dropdown-arrow { font-size: 10px; color: var(--on-surf-var); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
+    .md3-dropdown.open .md3-dropdown-arrow { transform: rotate(180deg); color: var(--primary); }
+    
+    .md3-dropdown-menu {
+      position: absolute; top: 44px; left: 0; right: 0; background: var(--surf-highest);
+      border-radius: 18px; padding: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); z-index: 100; display: none;
+      max-height: 180px; overflow-y: auto;
+    }
+    .md3-dropdown.open .md3-dropdown-menu { display: block; }
+    .md3-dropdown-item {
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; color: var(--on-bg);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .md3-dropdown-item:hover { background: rgba(255, 255, 255, 0.08); border-radius: 9999px; }
+    .md3-dropdown-item.active { background: var(--sec-cont); color: var(--on-sec-cont); font-weight: 500; border-radius: 9999px; }
+
+    #addSubPanel {
+      background: var(--surf);
+      border-radius: 20px; padding: 14px; margin-bottom: 12px; display: none;
+    }
+    #addSubPanel.open { display: block; }
+    input[type="text"], textarea {
+      width: 100%; padding: 10px 14px; background: var(--surf-low);
+      border: 1px solid var(--outline-var); border-radius: 12px; color: var(--on-bg);
+      outline: none; margin-bottom: 8px; font-size: 13px; font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--primary); border-width: 2px; padding: 9px 13px; }
+    textarea { resize: vertical; min-height: 58px; font-size: 12px; }
+    .btn-row { display: flex; gap: 8px; }
+
+    #trafficBox {
+      background: var(--surf); border-radius: 20px; padding: 14px 16px;
+      margin-bottom: 14px; font-size: 12px; color: var(--on-surf-var); display: none;
+    }
+    .traffic-top { display: flex; justify-content: space-between; font-weight: 500; margin-bottom: 8px; }
+    .progress-bar { width: 100%; height: 6px; background: var(--surf-highest); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; width: 0%; transition: width 0.45s cubic-bezier(0.2, 0, 0, 1); }
+
+    .servers-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 500; color: var(--on-surf-var); margin-bottom: 8px; padding: 0 6px;
+    }
+    #pingAllBtn {
+      background: var(--surf-high); color: var(--primary);
+      padding: 5px 12px; font-size: 11px; font-weight: 600;
+    }
+    #pingAllBtn:hover {
+      background: var(--sec-cont); color: var(--on-sec-cont);
+    }
+
+    /* Тональные карточки серверов без рамок и визуального шума (Read You style) */
+    #serverList {
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 0;
+    }
+    .server-item {
+      background: var(--surf-low); border: none; padding: 11px 14px;
+      border-radius: 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: all 0.24s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .server-item:hover {
+      background: var(--surf-high);
+      border-radius: 9999px;
+    }
+    .server-item:active { transform: scale(0.98); }
+    .server-item.selected {
+      background: var(--sec-cont);
+      color: var(--on-sec-cont);
+      border-radius: 9999px;
+    }
+    
+    .server-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .flag-box {
+      width: 24px; height: 17px; border-radius: 4px; overflow: hidden;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .flag-box svg { width: 100%; height: 100%; display: block; }
+    .server-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .ping-badge {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;
+      background: var(--surf-highest); color: var(--on-surf-var); flex-shrink: 0;
+    }
+    .ping-good { color: #81C995; background: rgba(129, 201, 149, 0.16); }
+    .ping-med { color: #FDD663; background: rgba(253, 214, 99, 0.16); }
+    .ping-bad { color: var(--err); background: rgba(242, 184, 181, 0.16); }
+    #toggleBtn {
+      width: 100%; height: 48px; border: none; border-radius: 18px;
+      font-weight: 600; font-size: 14px; cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.2, 0, 0, 1);
+      background: var(--primary); color: var(--on-primary);
+    }
+    #toggleBtn:hover {
+      border-radius: 9999px;
+      filter: brightness(1.06);
+      box-shadow: 0 4px 18px var(--tint-glow);
+    }
+    #toggleBtn:active { transform: scale(0.97); }
+    #toggleBtn.connected {
+      border-radius: 9999px;
+      background: var(--err-cont);
+      color: var(--on-err-cont);
+    }
+
+    #status {
+      margin-top: 12px; font-size: 11px; color: var(--on-surf-var);
+      background: var(--surf-low); padding: 9px 14px; border-radius: 14px; text-align: center;
+    }
+
+    /* Тональные карточки настроек Material You */
+    .settings-card { background: var(--surf); border-radius: 20px; padding: 14px; margin-bottom: 10px; }
+    .settings-label { font-size: 12px; font-weight: 500; color: var(--on-surf-var); margin-bottom: 10px; display: block; }
+    .pill-group { display: flex; gap: 6px; }
+    .pill-btn {
+      flex: 1; padding: 8px 6px; border-radius: 12px; border: none;
+      background: var(--surf-low); color: var(--on-bg); font-size: 11px; font-weight: 500;
+      cursor: pointer; text-align: center; transition: all 0.22s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .pill-btn:hover { background: var(--surf-highest); border-radius: 9999px; }
+    .pill-btn.active { background: var(--sec-cont); color: var(--on-sec-cont); border-radius: 9999px; font-weight: 600; }
+
+    .picker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .picker-item {
+      background: var(--surf-low); border: 1px solid transparent;
+      border-radius: 16px; padding: 9px; display: flex; flex-direction: column;
+      align-items: center; gap: 6px; cursor: pointer; transition: all 0.22s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .picker-item:hover { background: var(--surf-highest); }
+    .picker-item.active { border-color: var(--primary); background: var(--sec-cont); }
+    .picker-circle {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+    .picker-name { font-size: 11px; color: var(--on-surf-var); font-weight: 500; }
+
+    #customPickerBox {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--outline-var);
+      display: none;
+    }
+    #customPickerBox.open { display: block; }
+    .sat-val-pad {
+      position: relative; width: 100%; height: 85px; border-radius: 14px;
+      cursor: crosshair; overflow: hidden; margin-bottom: 10px;
+    }
+    .sat-val-white { position: absolute; inset: 0; background: linear-gradient(to right, #fff, transparent); }
+    .sat-val-black { position: absolute; inset: 0; background: linear-gradient(to top, #000, transparent); }
+    .picker-cursor {
+      position: absolute; width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .hue-slider-wrap { position: relative; width: 100%; height: 14px; border-radius: 99px; cursor: pointer; }
+    .hue-bar { width: 100%; height: 100%; border-radius: 99px; background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%); }
+    .hue-thumb {
+      position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 2px solid #141218; box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="header">
+    <h2><span class="dot" id="statusDot"></span> Vexel</h2>
+    <div class="header-actions">
+      <button class="icon-btn" id="toggleAddBtn" data-i18n="addSubBtn">+ Подписка</button>
+      <button class="icon-btn square-icon" id="openSettingsBtn" title="Настройки">⚙</button>
+    </div>
+  </div>
+
+  <div id="mainView" class="view active">
+    <div class="sub-selector-row">
+      <div class="md3-dropdown" id="subDropdown">
+        <div class="md3-dropdown-trigger" id="subDropdownTrigger">
+          <span id="subDropdownLabel">Нет сохраненных подписок</span>
+          <span class="md3-dropdown-arrow">▼</span>
+        </div>
+        <div class="md3-dropdown-menu" id="subDropdownMenu"></div>
+      </div>
+      <button class="icon-btn square-icon" id="refreshSubBtn">↻</button>
+      <button class="icon-btn square-icon danger" id="deleteSubBtn">✕</button>
+    </div>
+
+    <div id="addSubPanel">
+      <input type="text" id="newSubName" data-i18n-ph="namePh" placeholder="Название (необязательно)...">
+      <input type="text" id="newSubUrl" data-i18n-ph="urlPh" placeholder="Ссылка https:// или ключ vless://...">
+      <div class="btn-row">
+        <button class="icon-btn" id="saveSubBtn" data-i18n="addBtn" style="flex:1; background:var(--primary); color:var(--on-primary);">Добавить</button>
+        <button class="icon-btn" id="pasteSubBtn" data-i18n="pasteBtn" style="flex:1;">Из буфера</button>
+      </div>
+    </div>
+
+    <div id="trafficBox">
+      <div class="traffic-top">
+        <span id="trafficText">Трафик: —</span>
+        <span id="expireText">Срок: —</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="trafficProgress"></div>
+      </div>
+    </div>
+
+    <div class="servers-header">
+      <span data-i18n="serversTitle">Серверы</span>
+      <button class="icon-btn" id="pingAllBtn" data-i18n="pingBtn">⚡ Пинг</button>
+    </div>
+
+    <div id="serverList"></div>
+
+    <button id="toggleBtn" data-i18n="connectBtn">Подключиться</button>
+    <div id="status" data-i18n="ready">Готов к работе</div>
+  </div>
+
+  <div id="settingsView" class="view">
+    <div class="settings-card">
+      <span class="settings-label" data-i18n="bgEffectLabel">Эффект на фоне</span>
+      <div class="pill-group" id="bgEffectGroup">
+        <div class="pill-btn active" data-effect="none" data-i18n="effNone">Нет</div>
+        <div class="pill-btn" data-effect="bokeh" data-i18n="effBokeh">Шарики</div>
+        <div class="pill-btn" data-effect="stars" data-i18n="effStars">Звёзды</div>
+        <div class="pill-btn" data-effect="aurora" data-i18n="effAurora">Волны</div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <span class="settings-label" data-i18n="colorsLabel">Цвета Material You</span>
+      <div class="picker-grid">
+        <div class="picker-item" data-target="bgColor">
+          <div class="picker-circle" id="bgCircle" style="background:#141218;"></div>
+          <span class="picker-name" data-i18n="bgColorName">Фон</span>
+        </div>
+        <div class="picker-item" data-target="btnColor">
+          <div class="picker-circle" id="btnCircle" style="background:#D0BCFF;"></div>
+          <span class="picker-name" data-i18n="btnColorName">Акцент</span>
+        </div>
+        <div class="picker-item" data-target="cardColor">
+          <div class="picker-circle" id="cardCircle" style="background:#211F26;"></div>
+          <span class="picker-name" data-i18n="cardColorName">Карточки</span>
+        </div>
+      </div>
+
+      <div id="customPickerBox">
+        <div class="sat-val-pad" id="satValPad" style="background:#7b2cbf;">
+          <div class="sat-val-white"></div>
+          <div class="sat-val-black"></div>
+          <div class="picker-cursor" id="satValCursor" style="left:80%; top:20%;"></div>
+        </div>
+        <div class="hue-slider-wrap" id="hueSliderWrap">
+          <div class="hue-bar"></div>
+          <div class="hue-thumb" id="hueThumb" style="left:75%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <span class="settings-label" data-i18n="langLabel">Язык интерфейса</span>
+      <div class="pill-group" id="langGroup">
+        <div class="pill-btn active" data-lang="ru">Русский</div>
+        <div class="pill-btn" data-lang="en">English</div>
+        <div class="pill-btn" data-lang="zh">中文</div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <span class="settings-label" data-i18n="bypassLabel">Сайты-исключения (напрямую без VPN)</span>
+      <textarea id="bypassDomains" placeholder="vk.com, yandex.ru, sberbank.ru"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button id="resetColorsBtn" class="icon-btn" data-i18n="resetBtn" style="flex:1; height:42px; font-size:13px;">Сброс</button>
+      <button id="saveSettingsBtn" class="icon-btn" data-i18n="saveBackBtn" style="flex:2; height:42px; background:var(--primary); color:var(--on-primary); font-size:13px;">Сохранить</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

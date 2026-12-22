@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Vexel",
+  "version": "1.0.0",
+  "description": "Fast VLESS/VMess/Trojan proxy client powered by Xray-core",
+  "permissions": [
+    "proxy",
+    "storage",
+    "clipboardRead",
+    "nativeMessaging"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Vexel"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkVozbReCBIeoRLUgcPnnvORGXzw88HE0C2EuUeK254TA9pVq+zMebQtJPeercgCtB3ZUZOYdNuDWVM+pMl54PdtDZPn+ePf0BCMbpU06x8qXwq1aJUTp3dG1LrDHqAr4nr3RZti2tJs2V4+gbwfwC8seeZih5DS/YsQpD1xEOPN9tsSwV5uclHsZHsw+gjuSAr7npHYCSZ4zdC9lNNxrtMmQVOwdIiKQvWeEcAA3MopVLmRRpORjNPQ4BUW0h/4DPd6zeq9NzHhPOhHCLCbEICCKrTpBUoIM0FpyzhC0EO65RO/5zkJXx6p1Up1AvWSDn7LM0ARLd4852EyjR1hMIQIDAQAB",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
