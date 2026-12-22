@@ -1,0 +1,15 @@
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local secrets & configs
+*.env
+*.local
+config.json
+
+# Binaries & archives (go to GitHub Releases)
+*.exe
+*.msi
+*.zip
