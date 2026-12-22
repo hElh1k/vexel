@@ -67,4 +67,4 @@
 
 - Xray-core: [MPL-2.0](https://github.com/XTLS/Xray-core/blob/main/LICENSE)
 - geoip / geosite: по лицензиям соответствующих сборок
-- Код Vexel: выбери и добавь файл `LICENSE` (например, MIT)
+- Код Vexel: [LICENSE](https://github.com/hElh1k/vexel/blob/main/LICENSE)
