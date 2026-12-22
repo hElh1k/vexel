@@ -1,4 +1,24 @@
-# Vexel
+<div align="center">
+  <img src="vexel-extension/icons/icon128.png" alt="Vexel" width="110" />
+  <h1>Vexel</h1>
+  <p>
+    <strong>Браузерный прокси-клиент на базе Xray-core.</strong><br />
+    VLESS / VMess / Trojan / Shadowsocks прямо в браузере. Бесплатно на Windows.
+  </p>
+
+  <p>
+    <a href="https://github.com/hElh1k/vexel/releases/latest">
+      <img src="https://img.shields.io/badge/Windows-Скачать-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" />
+    </a>
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/github/v/release/hElh1k/vexel?label=version&style=flat" alt="Version" />
+    <img src="https://img.shields.io/github/downloads/hElh1k/vexel/total?label=downloads&style=flat" alt="Downloads" />
+    <img src="https://img.shields.io/github/stars/hElh1k/vexel?label=stars&style=flat" alt="Stars" />
+    <img src="https://img.shields.io/github/license/hElh1k/vexel?label=license&style=flat" alt="License" />
+  </p>
+</div>
 
 Браузерный прокси-клиент на базе [Xray-core](https://github.com/XTLS/Xray-core): расширение для Chromium-браузеров, которое подключается к серверам **VLESS / VMess / Trojan / Shadowsocks**. Работает по принципу Happ, только прямо в браузере. Поддерживает подписки и JSON-конфиги.
 
