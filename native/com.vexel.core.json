@@ -1,0 +1,7 @@
+{
+  "name": "com.vexel.core",
+  "description": "Vexel Xray Bridge Host",
+  "path": "%LOCALAPPDATA%\\vexel-core\\VexelCore.exe",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://jmcpdhpfiondafcendlamdnjcibbnffd/"]
+}
