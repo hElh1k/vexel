@@ -66,5 +66,5 @@
 ## Лицензии
 
 - Xray-core: [MPL-2.0](https://github.com/XTLS/Xray-core/blob/main/LICENSE)
-- geoip / geosite: по лицензиям соответствующих сборок
-- Код Vexel: [LICENSE](https://github.com/hElh1k/vexel/blob/main/LICENSE)
+- geoip / geosite: [GPL-3.0](https://github.com/runetfreedom/russia-v2ray-rules-dat/blob/main/LICENSE)
+- Код Vexel: [MIT](https://github.com/hElh1k/vexel/blob/main/LICENSE)
